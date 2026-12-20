@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: vaishnavi-admin-production
+  group: ananya-taxco-admin-production
   cancel-in-progress: false
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
           script: |
             set -e
 
-            cd /var/www/vaishnavi-admin-panel
+            cd /var/www/ananya-taxfiler-admin
 
             echo "Pulling latest code..."
             git pull --ff-only origin main
