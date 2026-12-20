@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Ananya Tax Co Brand Color Palette (Orange Primary + Navy Accent) ─────────────────── */
+  --color-brand-primary: #D48316;
+  --color-brand-secondary: #B45309;
+  --color-brand-accent: #123262;
+
+  /* Blue & Slate Palette */
+  --color-brand-blue: #123262;
+  --color-brand-blue-light: #1D4A88;
+  --color-brand-blue-dark: #0D2344;
+
+  /* Radiant Warm Gold & Amber Palette */
+  --color-brand-gold: #D48316;
+  --color-brand-gold-light: #F5B838;
+  --color-brand-gold-dark: #B45309;
+
+  /* Growth / Accent Gold mappings */
+  --color-brand-green: #D48316;
+  --color-brand-green-light: #F5B838;
+  --color-brand-green-dark: #B45309;
+
+  /* Theme mappings for existing classes */
+  --color-brand-purple: #123262;
+  --color-brand-purple-light: #1D4A88;
+  --color-brand-purple-dark: #0D2344;
+
+  --color-brand-orange: #D48316;
+  --color-brand-orange-light: #F5B838;
+  --color-brand-orange-dark: #B45309;
+
+  --color-brand-light: #FDFBF7;
+  --color-brand-dark: #123262;
+
+  /* Typography & Neutrals */
+  --color-text-dark: #1E293B;
+  --color-text-mid: #475569;
+  --color-text-light: #64748B;
+
+  /* Backgrounds & Borders */
+  --color-bg-white: #FFFFFF;
+  --color-bg-light: #FDFBF7;
+  --color-bg-subtle: #F7F4EB;
+  --color-border-subtle: #EAE4D5;
+}
+
+:root {
+  --font-geist-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Root CSS Variables for direct CSS var() usage */
+  --color-brand-primary: #D48316;
+  --color-brand-secondary: #B45309;
+  --color-brand-accent: #123262;
+  --color-brand-blue: #123262;
+  --color-brand-blue-light: #1D4A88;
+  --color-brand-blue-dark: #0D2344;
+  --color-brand-gold: #D48316;
+  --color-brand-gold-light: #F5B838;
+  --color-brand-gold-dark: #B45309;
+  --color-brand-green: #D48316;
+  --color-brand-green-light: #F5B838;
+  --color-brand-green-dark: #B45309;
+  --color-brand-light: #FDFBF7;
+  --color-brand-dark: #123262;
+  --color-text-dark: #1E293B;
+  --color-text-mid: #475569;
+  --color-text-light: #64748B;
+  --color-bg-white: #FFFFFF;
+  --color-bg-light: #FDFBF7;
+  --color-bg-subtle: #F7F4EB;
+  --color-border-subtle: #EAE4D5;
+  --background: #FDFBF7;
+  --foreground: #1E293B;
+}
+
+body {
+  background-color: var(--color-bg-light);
+  color: var(--color-text-dark);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Global Reusable Component Classes */
+.btn-brand-primary {
+  background-color: var(--color-brand-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.btn-brand-primary:hover {
+  background-color: var(--color-brand-secondary);
+}
+
+.btn-brand-accent {
+  background-color: var(--color-brand-accent);
+  color: var(--color-text-dark);
+  font-weight: 800;
+  border-radius: 0.75rem;
+  transition: all 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.btn-brand-accent:hover {
+  background-color: var(--color-brand-gold-light);
+}
+
+.badge-verified {
+  background-color: rgba(212, 131, 22, 0.15);
+  color: var(--color-brand-gold-dark);
+  border: 1px solid rgba(212, 131, 22, 0.3);
+  font-weight: 700;
+}
+
+.badge-primary {
+  background-color: rgba(212, 131, 22, 0.12);
+  color: var(--color-brand-primary);
+  border: 1px solid rgba(212, 131, 22, 0.25);
+  font-weight: 700;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-subtle);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(18, 50, 98, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(18, 50, 98, 0.45);
+}
