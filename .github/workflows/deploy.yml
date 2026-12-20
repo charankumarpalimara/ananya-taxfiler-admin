@@ -1,0 +1,58 @@
+name: Deploy Admin Panel to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vaishnavi-admin-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy Admin
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm install --include=dev --no-audit --no-fund
+
+      - name: Build React Application
+        run: npm run build
+
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_PORT }}
+          script: |
+            set -e
+
+            cd /var/www/vaishnavi-admin-panel
+
+            echo "Pulling latest code..."
+            git pull --ff-only origin main
+
+            echo "Installing dependencies..."
+            npm install --include=dev --no-audit --no-fund
+
+            echo "Building admin panel..."
+            npm run build --workspace=admin
+
+            echo "Admin deployment successful!"
