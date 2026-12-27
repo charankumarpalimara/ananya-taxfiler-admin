@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AdminLayout from '@/layouts/AdminLayout';
 import DataTable, { Column } from '@/components/DataTable';
+import { StatCard, StatsGrid } from '@/components/StatCard';
 import {
   CallAssignService,
   CallSheetRecord,
@@ -337,44 +338,32 @@ export default function CallSheetsPage() {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Total Sheets</p>
-            <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">{totals.sheets}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-primary/10 text-brand-primary flex items-center justify-center">
-            <FileSpreadsheet className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Total Leads</p>
-            <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">{totals.usable}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-accent/10 text-brand-accent flex items-center justify-center">
-            <Users className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Remaining Pool</p>
-            <p className="text-2xl font-medium text-amber-600 mt-1 tabular-nums">{totals.pool}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Split className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Calls Completed</p>
-            <p className="text-2xl font-medium text-emerald-600 mt-1 tabular-nums">{totals.completed}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <PhoneCall className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
+      <StatsGrid>
+        <StatCard
+          label="Total Sheets"
+          value={totals.sheets}
+          icon={FileSpreadsheet}
+          tone="primary"
+        />
+        <StatCard
+          label="Total Leads"
+          value={totals.usable}
+          icon={Users}
+          tone="navy"
+        />
+        <StatCard
+          label="Remaining Pool"
+          value={totals.pool}
+          icon={Split}
+          tone="amber"
+        />
+        <StatCard
+          label="Calls Completed"
+          value={totals.completed}
+          icon={PhoneCall}
+          tone="emerald"
+        />
+      </StatsGrid>
 
       <DataTable
         data={sheets}

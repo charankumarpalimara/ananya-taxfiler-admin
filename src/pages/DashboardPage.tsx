@@ -1,21 +1,31 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import KPICards from '@/components/KPICards';
+import { StatCard, StatsGrid } from '@/components/StatCard';
+import CallingOperationsChart from '@/components/CallingOperationsChart';
 import DashboardCharts from '@/components/DashboardCharts';
 import SubmissionDetailModal from '@/components/SubmissionDetailModal';
 import NewSubmissionModal from '@/components/NewSubmissionModal';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, Inbox, Users, FileText, RefreshCw } from 'lucide-react';
+import { ArrowRight, Calendar, Inbox, Users, FileText, RefreshCw, FileSpreadsheet, PhoneCall, CheckCircle2, ListChecks } from 'lucide-react';
 import { Submission, Registration, UserDocument, SubmissionStatus } from '@/types';
 import { SubmissionsService } from '@/services/submissions.service';
-import { RegistrationsService } from '@/services/registrations.service';
-import { DocumentsService } from '@/services/documents.service';
+import { DashboardService, DashboardCallSummary } from '@/services/dashboard.service';
 import { AuthService } from '@/services/auth.service';
 
 export default function DashboardPage() {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [documents, setDocuments] = useState<UserDocument[]>([]);
+  const [callSummary, setCallSummary] = useState<DashboardCallSummary>({
+    totalSheets: 0,
+    totalLeads: 0,
+    assignedLeads: 0,
+    remainingPool: 0,
+    calledLeads: 0,
+    interestedLeads: 0,
+    totalLogs: 0,
+  });
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
   const [showNewModal, setShowNewModal] = useState<boolean>(false);
@@ -76,15 +86,18 @@ export default function DashboardPage() {
   const fetchData = async () => {
     try {
       setIsRefreshing(true);
-      const [subData, regData, docResult] = await Promise.all([
-        SubmissionsService.getSubmissions(),
-        RegistrationsService.getRegistrations(),
-        DocumentsService.getDocuments(),
-      ]);
+      const dashboard = await DashboardService.getDashboard({
+        duration,
+        startDate: duration === 'custom' ? customStartDate || undefined : undefined,
+        endDate: duration === 'custom' ? customEndDate || undefined : undefined,
+      });
 
-      setSubmissions(subData);
-      setRegistrations(regData);
-      setDocuments(docResult.data);
+      setSubmissions(dashboard.submissions || []);
+      setRegistrations(dashboard.registrations || []);
+      setDocuments(dashboard.documents || []);
+      if (dashboard.callSummary) {
+        setCallSummary(dashboard.callSummary);
+      }
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -95,7 +108,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [duration, customStartDate, customEndDate]);
 
   const handleUpdateStatus = async (id: string, status: SubmissionStatus, staffNote?: string) => {
     try {
@@ -196,6 +209,58 @@ export default function DashboardPage() {
 
       {/* KPI Metrics */}
       <KPICards submissions={subsList} registrations={regsList} />
+
+      {/* Calling Operations Summary */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="text-base font-medium text-text-dark font-heading">
+            Calling Operations
+          </h3>
+          <Link
+            to="/call-assign/logs"
+            className="text-xs font-medium text-brand-primary hover:text-brand-secondary inline-flex items-center gap-1"
+          >
+            View Call Logs <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <StatsGrid>
+          <StatCard
+            label="Total Leads"
+            value={callSummary.totalLeads}
+            icon={FileSpreadsheet}
+            tone="navy"
+            subtext={`${callSummary.totalSheets} sheet${callSummary.totalSheets === 1 ? '' : 's'}`}
+          />
+          <StatCard
+            label="Assigned"
+            value={callSummary.assignedLeads}
+            icon={ListChecks}
+            tone="primary"
+            subtext={`${callSummary.remainingPool} in pool`}
+          />
+          <StatCard
+            label="Called"
+            value={callSummary.calledLeads}
+            icon={PhoneCall}
+            tone="amber"
+            subtext={
+              callSummary.totalLeads > 0
+                ? `${Math.round((callSummary.calledLeads / callSummary.totalLeads) * 100)}% completed`
+                : '0% completed'
+            }
+          />
+          <StatCard
+            label="Interested"
+            value={callSummary.interestedLeads}
+            icon={CheckCircle2}
+            tone="emerald"
+            subtext={`${callSummary.totalLogs} call logs`}
+          />
+        </StatsGrid>
+
+        <CallingOperationsChart callSummary={callSummary} />
+      </div>
 
       {/* Analytics Graphs & Charts */}
       <DashboardCharts

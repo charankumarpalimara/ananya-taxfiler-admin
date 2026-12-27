@@ -1,21 +1,16 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { StatCard, StatsGrid, StatTone } from '@/components/StatCard';
 import DataTable, { Column } from '@/components/DataTable';
 import { SubmissionsService } from '@/services/submissions.service';
+import { ServicesService, ServiceRecord } from '@/services/services.service';
 import { Submission } from '@/types';
 import {
   Briefcase,
-  User,
-  Building2,
   BookOpen,
-  Receipt,
-  ShieldAlert,
   TrendingUp,
-  Sparkles,
   Layers,
   FileCheck,
-  RefreshCw,
-  FileX,
   Search,
   Plus,
   X,
@@ -25,205 +20,30 @@ import {
   LucideIcon,
 } from 'lucide-react';
 
-interface SubServiceItem {
-  title: string;
-  formCode?: string;
-}
-
-interface AdminServiceItem {
-  id: string;
-  category: 'tax' | 'bookkeeping' | 'advisory' | 'forms';
-  title: string;
-  badge: string;
-  shortDesc: string;
-  active: boolean;
+interface AdminServiceItem extends ServiceRecord {
   icon: LucideIcon;
-  subServices: SubServiceItem[];
 }
 
-const INITIAL_SERVICES: AdminServiceItem[] = [
-  {
-    id: 'individual-tax',
-    category: 'tax',
-    title: 'Individual Tax Services',
-    badge: 'Popular',
-    shortDesc:
-      'Complete Federal & State tax return preparation, itemized deduction optimization, and maximum refund guarantee for individuals.',
-    active: true,
-    icon: User,
-    subServices: [
-      { title: 'FBAR & FATCA Compliance', formCode: 'FinCEN Form 114 & 8938' },
-      { title: 'ITIN Application & Renewal', formCode: 'IRS Form W-7' },
-      { title: 'W-4 Tax Withholding Optimization', formCode: 'IRS Form W-4' },
-      { title: 'Form 4868 Tax Extension Filing', formCode: 'IRS Form 4868' },
-      { title: 'Federal & State Tax Return Filing', formCode: 'IRS Form 1040' },
-      { title: 'Amended Tax Returns', formCode: 'IRS Form 1040-X' },
-    ],
-  },
-  {
-    id: 'business-tax',
-    category: 'tax',
-    title: 'Business Tax Services',
-    badge: 'Core Service',
-    shortDesc:
-      'Comprehensive business tax return filings for Sole Proprietorships, Partnerships, S-Corps, C-Corps, and multi-state entities.',
-    active: true,
-    icon: Building2,
-    subServices: [
-      { title: 'S-Corp & C-Corp Filings', formCode: 'Form 1120-S & 1120' },
-      { title: 'Partnership Tax Returns', formCode: 'Form 1065 & K-1' },
-      { title: 'Multi-State Business Returns' },
-    ],
-  },
-  {
-    id: 'accounting-bookkeeping',
-    category: 'bookkeeping',
-    title: 'Accounting & Bookkeeping',
-    badge: 'Featured',
-    shortDesc:
-      'Full-service monthly bookkeeping, bank reconciliations, ledger categorization, and executive P&L and Balance Sheet financial reports.',
-    active: true,
-    icon: BookOpen,
-    subServices: [
-      { title: 'Monthly Bank Reconciliations' },
-      { title: 'General Ledger & P&L Reporting' },
-      { title: 'Balance Sheet & Cash Flow Statements' },
-    ],
-  },
-  {
-    id: 'payroll-services',
-    category: 'bookkeeping',
-    title: 'Payroll Services',
-    badge: 'Automated',
-    shortDesc:
-      'End-to-end payroll processing, automated direct deposits, employee tax withholdings, and quarterly/annual tax filings.',
-    active: true,
-    icon: Receipt,
-    subServices: [
-      { title: 'Quarterly Payroll Tax Filings', formCode: 'Form 941 & 940' },
-      { title: 'Automated Direct Deposits' },
-      { title: 'Year-End W-2 & 1099 Processing' },
-    ],
-  },
-  {
-    id: 'irs-audits',
-    category: 'advisory',
-    title: 'IRS Audits & Compliance',
-    badge: 'Protection',
-    shortDesc:
-      'Professional audit representation, IRS notices resolution, tax debt negotiations, penalty abatement, and compliance restoration.',
-    active: true,
-    icon: ShieldAlert,
-    subServices: [
-      { title: 'IRS Notice & Letter Resolution' },
-      { title: 'Audit Representation & Appeals' },
-      { title: 'Penalty Abatement & Payment Plans' },
-    ],
-  },
-  {
-    id: 'outsourcing-services',
-    category: 'bookkeeping',
-    title: 'Outsourcing Services',
-    badge: 'Scalable',
-    shortDesc:
-      'Dedicated virtual CFO, outsourced accounting team, back-office bookkeeping, and custom financial operations management.',
-    active: true,
-    icon: Briefcase,
-    subServices: [
-      { title: 'Virtual CFO Advisory' },
-      { title: 'Dedicated Back-Office Accounting' },
-      { title: 'AP / AR Operations Management' },
-    ],
-  },
-  {
-    id: 'tax-strategy',
-    category: 'advisory',
-    title: 'Tax Strategy & Session',
-    badge: 'High ROI',
-    shortDesc:
-      'Proactive 1-on-1 tax planning sessions, legal tax minimization strategies, entity structure optimization, and wealth preservation.',
-    active: true,
-    icon: TrendingUp,
-    subServices: [
-      { title: '1-on-1 CPA Tax Planning' },
-      { title: 'Entity Structure Optimization' },
-      { title: 'Quarterly Estimated Tax Strategy' },
-    ],
-  },
-  {
-    id: 'individual-specialized',
-    category: 'tax',
-    title: 'Individual Specialized Services',
-    badge: 'Bespoke',
-    shortDesc:
-      'Customized specialized tax solutions for high net worth individuals, foreign asset holders (FBAR/FATCA), ITIN applicants, and Form 4868 extensions.',
-    active: true,
-    icon: Sparkles,
-    subServices: [
-      { title: 'FBAR & FATCA Compliance', formCode: 'FinCEN 114 & 8938' },
-      { title: 'ITIN Certifying Agent (CAA)', formCode: 'IRS Form W-7' },
-      { title: 'W-4 & Extension Filings', formCode: 'Form W-4 & 4868' },
-    ],
-  },
-  {
-    id: 'business-specialized',
-    category: 'tax',
-    title: 'Business Specialized Services',
-    badge: 'Advanced',
-    shortDesc:
-      'Tailored business compliance covering State Franchise Tax, Sales Tax filings, W-9 assistance, 1099-NEC & W-2 filings, and FinCEN BOIR reporting.',
-    active: true,
-    icon: Layers,
-    subServices: [
-      { title: 'Franchise Tax & Annual Reports' },
-      { title: 'Sales & Use Tax Multi-State Nexus' },
-      { title: '1099-NEC, W-2 & FinCEN BOIR' },
-    ],
-  },
-  {
-    id: 'llc-registration',
-    category: 'forms',
-    title: 'Forms & LLC Registration',
-    badge: 'Turnkey',
-    shortDesc:
-      'Comprehensive business formation and entity registration services covering Single-Member LLCs, S-Corps, C-Corps, and Trusts & Non-Profits.',
-    active: true,
-    icon: FileCheck,
-    subServices: [
-      { title: 'Single-Member LLC Registration' },
-      { title: 'S-Corporation Election', formCode: 'Form 2553' },
-      { title: 'C-Corporation & Trust Formation' },
-    ],
-  },
-  {
-    id: 'llc-reactivation',
-    category: 'forms',
-    title: 'Forms & LLC Reactivation',
-    badge: 'Restoration',
-    shortDesc:
-      'Reinstate administratively dissolved LLCs, clear backlogged annual reports, resolve state tax holds, and restore good standing.',
-    active: true,
-    icon: RefreshCw,
-    subServices: [
-      { title: 'State Good Standing Reinstatement' },
-      { title: 'Backlogged Annual Report Filings' },
-    ],
-  },
-  {
-    id: 'llc-closure',
-    category: 'forms',
-    title: 'Forms & LLC Closure',
-    badge: 'Clean Exit',
-    shortDesc:
-      'Complete LLC dissolution filings, final business tax returns, state tax clearances, and complete liability release forms.',
-    active: true,
-    icon: FileX,
-    subServices: [
-      { title: 'Articles of Dissolution Filing' },
-      { title: 'Final Tax Return & State Clearance' },
-    ],
-  },
-];
+const getCategoryIcon = (category: ServiceRecord['category']): LucideIcon => {
+  switch (category) {
+    case 'tax':
+      return Briefcase;
+    case 'bookkeeping':
+      return BookOpen;
+    case 'advisory':
+      return TrendingUp;
+    case 'forms':
+      return Layers;
+    default:
+      return Briefcase;
+  }
+};
+
+const toAdminItem = (s: ServiceRecord): AdminServiceItem => ({
+  ...s,
+  subServices: Array.isArray(s.subServices) ? s.subServices : [],
+  icon: getCategoryIcon(s.category),
+});
 
 const CATEGORY_FILTERS = [
   { key: 'All', label: 'All Categories' },
@@ -234,7 +54,8 @@ const CATEGORY_FILTERS = [
 ];
 
 export default function ServicesPage() {
-  const [services, setServices] = useState<AdminServiceItem[]>(INITIAL_SERVICES);
+  const [services, setServices] = useState<AdminServiceItem[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
@@ -245,10 +66,24 @@ export default function ServicesPage() {
   const [newBadge, setNewBadge] = useState<string>('Custom');
   const [newDesc, setNewDesc] = useState<string>('');
 
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [srvList, subList] = await Promise.all([
+        ServicesService.getServices(),
+        SubmissionsService.getSubmissions().catch(() => []),
+      ]);
+      setServices(srvList.map(toAdminItem));
+      setSubmissions(subList);
+    } catch (err) {
+      console.error('Failed to load services:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    SubmissionsService.getSubmissions()
-      .then((data) => setSubmissions(data))
-      .catch(() => {});
+    fetchData();
   }, []);
 
   const filteredServices = useMemo(() => {
@@ -271,31 +106,38 @@ export default function ServicesPage() {
     });
   }, [services, categoryFilter, searchQuery]);
 
-  const toggleServiceActive = (id: string, e: React.MouseEvent) => {
+  const toggleServiceActive = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setServices((prev) =>
-      prev.map((s) => (s.id === id ? { ...s, active: !s.active } : s))
-    );
+    const target = services.find((s) => s.id === id);
+    if (!target) return;
+    try {
+      const updated = await ServicesService.updateService(id, { active: !target.active });
+      setServices((prev) => prev.map((s) => (s.id === id ? toAdminItem(updated) : s)));
+    } catch (err) {
+      console.error('Failed to toggle service:', err);
+    }
   };
 
-  const handleAddService = (e: React.FormEvent) => {
+  const handleAddService = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
-    const item: AdminServiceItem = {
-      id: `custom-${Date.now()}`,
-      category: newCategory,
-      title: newTitle.trim(),
-      badge: newBadge.trim() || 'Custom',
-      shortDesc: newDesc.trim() || 'Custom CPA & accounting service offering.',
-      active: true,
-      icon: Briefcase,
-      subServices: [],
-    };
-    setServices((prev) => [item, ...prev]);
-    setNewTitle('');
-    setNewBadge('Custom');
-    setNewDesc('');
-    setShowAddModal(false);
+    try {
+      const created = await ServicesService.createService({
+        category: newCategory,
+        title: newTitle.trim(),
+        badge: newBadge.trim() || 'Custom',
+        shortDesc: newDesc.trim() || 'Custom CPA & accounting service offering.',
+        active: true,
+        subServices: [],
+      });
+      setServices((prev) => [toAdminItem(created), ...prev]);
+      setNewTitle('');
+      setNewBadge('Custom');
+      setNewDesc('');
+      setShowAddModal(false);
+    } catch (err) {
+      console.error('Failed to create service:', err);
+    }
   };
 
   const getInquiryCount = (title: string) => {
@@ -305,9 +147,14 @@ export default function ServicesPage() {
     ).length;
   };
 
-  const handleDeleteService = (id: string) => {
-    setServices((prev) => prev.filter((s) => s.id !== id));
-    if (selectedService?.id === id) setSelectedService(null);
+  const handleDeleteService = async (id: string) => {
+    try {
+      await ServicesService.deleteService(id);
+      setServices((prev) => prev.filter((s) => s.id !== id));
+      if (selectedService?.id === id) setSelectedService(null);
+    } catch (err) {
+      console.error('Failed to delete service:', err);
+    }
   };
 
   const getCategoryLabel = (cat: AdminServiceItem['category']) => {
@@ -472,7 +319,7 @@ export default function ServicesPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsGrid>
           {[
             {
               label: 'Total Services',
@@ -499,27 +346,28 @@ export default function ServicesPage() {
               iconBg: 'bg-emerald-50 text-emerald-700',
             },
           ].map((stat) => {
-            const Icon = stat.icon;
+            const tone: StatTone = stat.iconBg?.includes('emerald')
+              ? 'emerald'
+              : stat.iconBg?.includes('amber')
+                ? 'amber'
+                : stat.iconBg?.includes('rose')
+                  ? 'rose'
+                  : stat.iconBg?.includes('brand-accent')
+                    ? 'navy'
+                    : stat.iconBg?.includes('brand-primary')
+                      ? 'primary'
+                      : 'slate';
             return (
-              <div
+              <StatCard
                 key={stat.label}
-                className="bg-white rounded-sm border border-border-subtle shadow-xs hover:shadow-sm transition-all p-4 flex items-center justify-between gap-3"
-              >
-                <div>
-                  <p className="text-[11px] font-medium text-text-light uppercase tracking-wider">
-                    {stat.label}
-                  </p>
-                  <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`w-10 h-10 rounded-sm flex items-center justify-center shrink-0 ${stat.iconBg}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-              </div>
+                label={stat.label}
+                value={stat.value}
+                icon={stat.icon}
+                tone={tone}
+              />
             );
           })}
-        </div>
+        </StatsGrid>
 
         {/* External Search & Category Filter Bar */}
         <div className="bg-white rounded-sm border border-border-subtle shadow-xs p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -558,11 +406,12 @@ export default function ServicesPage() {
           columns={columns}
           getRowId={(srv) => srv.id}
           searchable={false}
+          loading={loading}
           onRowClick={(srv) => setSelectedService(srv)}
           enablePagination={true}
           defaultPageSize={10}
-          emptyMessage="No services match your search"
-          emptySubtext="Try adjusting your search query or category filter."
+          emptyMessage={loading ? 'Loading services...' : 'No services found'}
+          emptySubtext="Click Add Service to create your first offering."
           footerLabel="Ananya Tax Co • Services Catalog"
         />
       </div>

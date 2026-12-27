@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import DataTable, { Column } from '@/components/DataTable';
+import { StatCard, StatsGrid } from '@/components/StatCard';
 import { TaxFilingService, TaxFilingRecord } from '@/services/taxFiling.service';
 import {
   Calculator,
@@ -268,44 +269,32 @@ export default function TaxPreparationPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Total Preparations</p>
-            <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">{stats.total}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-primary/10 text-brand-primary flex items-center justify-center">
-            <Calculator className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Phase 1 Prep</p>
-            <p className="text-2xl font-medium text-amber-600 mt-1 tabular-nums">{stats.phase1}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Clock className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Phase 2 / Review</p>
-            <p className="text-2xl font-medium text-brand-accent mt-1 tabular-nums">{stats.phase2}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-accent/10 text-brand-accent flex items-center justify-center">
-            <DollarSign className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Ready / Filed</p>
-            <p className="text-2xl font-medium text-emerald-600 mt-1 tabular-nums">{stats.ready}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
+      <StatsGrid>
+        <StatCard
+          label="Total Preparations"
+          value={stats.total}
+          icon={Calculator}
+          tone="primary"
+        />
+        <StatCard
+          label="Phase 1 Prep"
+          value={stats.phase1}
+          icon={Clock}
+          tone="amber"
+        />
+        <StatCard
+          label="Phase 2 / Review"
+          value={stats.phase2}
+          icon={DollarSign}
+          tone="navy"
+        />
+        <StatCard
+          label="Ready / Filed"
+          value={stats.ready}
+          icon={CheckCircle2}
+          tone="emerald"
+        />
+      </StatsGrid>
 
       {/* Filters outside DataTable */}
       <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-center justify-between">

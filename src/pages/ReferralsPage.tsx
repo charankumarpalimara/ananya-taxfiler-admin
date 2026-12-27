@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
 import DataTable, { Column } from '@/components/DataTable';
+import { StatCard, StatsGrid } from '@/components/StatCard';
 import { ReferralAdminService, AdminReferralItem } from '@/services/referral.service';
 import { Gift, Search, CheckCircle2, Clock, DollarSign, Users } from 'lucide-react';
 
@@ -141,46 +142,32 @@ export default function ReferralsPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Total Referrals</p>
-            <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">{stats.total}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-primary/10 text-brand-primary flex items-center justify-center">
-            <Users className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Completed</p>
-            <p className="text-2xl font-medium text-emerald-600 mt-1 tabular-nums">{stats.completed}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Pending</p>
-            <p className="text-2xl font-medium text-amber-600 mt-1 tabular-nums">{stats.pending}</p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Clock className="w-5 h-5" />
-          </div>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex items-center justify-between">
-          <div>
-            <p className="text-xs text-text-light">Rewards Paid</p>
-            <p className="text-2xl font-medium text-brand-accent mt-1 tabular-nums">
-              ${stats.paidAmount.toLocaleString()}
-            </p>
-          </div>
-          <div className="w-10 h-10 rounded-sm bg-brand-accent/10 text-brand-accent flex items-center justify-center">
-            <DollarSign className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
+      <StatsGrid>
+        <StatCard
+          label="Total Referrals"
+          value={stats.total}
+          icon={Users}
+          tone="primary"
+        />
+        <StatCard
+          label="Completed"
+          value={stats.completed}
+          icon={CheckCircle2}
+          tone="emerald"
+        />
+        <StatCard
+          label="Pending"
+          value={stats.pending}
+          icon={Clock}
+          tone="amber"
+        />
+        <StatCard
+          label="Rewards Paid"
+          value={`$${stats.paidAmount.toLocaleString()}`}
+          icon={DollarSign}
+          tone="navy"
+        />
+      </StatsGrid>
 
       {/* Filters outside DataTable */}
       <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs flex flex-col sm:flex-row gap-3 sm:items-center justify-between">

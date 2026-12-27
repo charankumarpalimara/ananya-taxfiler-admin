@@ -34,10 +34,10 @@ interface NavigationItem {
 
 const navigation: NavigationItem[] = [
   { name: 'Overview', href: '/', icon: LayoutDashboard, permission: PERMISSIONS.VIEW_DASHBOARD },
-  { name: 'Form Submissions', href: '/submissions', icon: Inbox, badge: 'Live', permission: PERMISSIONS.VIEW_SUBMISSIONS },
+  { name: 'Form Submissions', href: '/submissions', icon: Inbox, permission: PERMISSIONS.VIEW_SUBMISSIONS },
   { name: 'Portal Registrations', href: '/registrations', icon: Users, permission: PERMISSIONS.VIEW_REGISTRATIONS },
   { name: 'Clients', href: '/clients', icon: Contact, permission: PERMISSIONS.VIEW_CLIENTS },
-  { name: 'User Documents', href: '/documents', icon: FileText, badge: 'Tax Docs', permission: PERMISSIONS.VIEW_DOCUMENTS },
+  { name: 'User Documents', href: '/documents', icon: FileText, permission: PERMISSIONS.VIEW_DOCUMENTS },
   { name: 'Appointment Schedule', href: '/calendar', icon: Calendar, permission: PERMISSIONS.VIEW_CALENDAR },
 ];
 
@@ -94,7 +94,7 @@ export default function Sidebar() {
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <aside className="w-64 bg-white text-text-dark flex flex-col shrink-0 border-r border-border-subtle select-none">
+    <aside className="w-72 bg-white text-text-dark flex flex-col shrink-0 border-r border-border-subtle select-none">
       {/* Brand Header with Logo */}
       <div className="h-20 flex items-center justify-between px-5 border-b border-border-subtle bg-white">
         <Link to="/" className="flex items-center gap-3 group">
@@ -132,7 +132,7 @@ export default function Sidebar() {
             <Link
               key={item.name}
               to={item.href}
-              className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-medium transition-all duration-200 group ${isActive
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-semibold transition-all duration-200 group ${isActive
                 ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/25'
                 : 'text-text-mid hover:bg-brand-primary/10 hover:text-brand-primary'
                 }`}
@@ -163,7 +163,7 @@ export default function Sidebar() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-medium transition-all duration-200 group ${isActive
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-semibold transition-all duration-200 group ${isActive
                     ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/25'
                     : 'text-text-mid hover:bg-brand-primary/10 hover:text-brand-primary'
                     }`}
@@ -190,7 +190,7 @@ export default function Sidebar() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-medium transition-all duration-200 group ${isActive
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-semibold transition-all duration-200 group ${isActive
                     ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/25'
                     : 'text-text-mid hover:bg-brand-primary/10 hover:text-brand-primary'
                     }`}
@@ -217,7 +217,7 @@ export default function Sidebar() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-medium transition-all duration-200 group ${isActive
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-semibold transition-all duration-200 group ${isActive
                     ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/25'
                     : 'text-text-mid hover:bg-brand-primary/10 hover:text-brand-primary'
                     }`}
@@ -244,7 +244,7 @@ export default function Sidebar() {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-medium transition-all duration-200 group ${isActive
+                  className={`flex items-center justify-between px-3.5 py-2.5 rounded-md text-[13.5px] font-semibold transition-all duration-200 group ${isActive
                     ? 'bg-brand-primary text-white shadow-md shadow-brand-primary/25'
                     : 'text-text-mid hover:bg-brand-primary/10 hover:text-brand-primary'
                     }`}

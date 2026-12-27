@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { API_BASE_URL } from '@/services/api.config';
 import { Copy, Check, Globe, RefreshCw } from 'lucide-react';
 import { SubmissionsService } from '@/services/submissions.service';
 
@@ -64,24 +65,24 @@ export default function SettingsPage() {
               <span className="font-mono text-xs font-medium text-slate-900">/api/submissions</span>
             </div>
             <button
-              onClick={() => copyToClipboard('http://localhost:3000/api/submissions', 'sub')}
+              onClick={() => copyToClipboard(`${API_BASE_URL}/submissions`, 'sub')}
               type="button"
-              className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1 font-semibold cursor-pointer"
+              className="text-xs text-brand-primary hover:text-brand-secondary flex items-center gap-1 font-semibold cursor-pointer"
             >
               {copied === 'sub' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               {copied === 'sub' ? 'Copied' : 'Copy Endpoint'}
             </button>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-text-mid">
             Accepts JSON payload from the booking calendar or contact form and stores it in the admin dashboard.
           </p>
-          <div className="bg-slate-900 rounded-xl p-4 font-mono text-[11px] text-slate-200 overflow-x-auto">
-            <pre>{`fetch('http://localhost:3000/api/submissions', {
+          <div className="bg-slate-900 rounded-sm p-4 font-mono text-[11px] text-slate-200 overflow-x-auto">
+            <pre>{`fetch('${API_BASE_URL}/submissions', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     clientName: 'Jane Doe',
-    email: 'jane@example.com',
+    email: 'client@ananyataxco.com',
     phone: '+1 (512) 555-0199',
     scheduledDate: 'Friday, March 20, 2026',
     scheduledTime: '10:00 AM Central Time (CST)',
@@ -94,34 +95,34 @@ export default function SettingsPage() {
         </div>
 
         {/* Registrations Endpoint */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div className="bg-white rounded-sm border border-border-subtle p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 font-mono text-xs font-medium">
+              <span className="px-2.5 py-1 rounded-sm bg-brand-accent/10 text-brand-accent font-mono text-xs font-medium">
                 POST
               </span>
-              <span className="font-mono text-xs font-medium text-slate-900">/api/registrations</span>
+              <span className="font-mono text-xs font-medium text-text-dark">/registrations</span>
             </div>
             <button
-              onClick={() => copyToClipboard('http://localhost:3000/api/registrations', 'reg')}
+              onClick={() => copyToClipboard(`${API_BASE_URL}/registrations`, 'reg')}
               type="button"
-              className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1 font-semibold cursor-pointer"
+              className="text-xs text-brand-primary hover:text-brand-secondary flex items-center gap-1 font-semibold cursor-pointer"
             >
               {copied === 'reg' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
               {copied === 'reg' ? 'Copied' : 'Copy Endpoint'}
             </button>
           </div>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-text-mid">
             Accepts new portal account registrations created from the navbar popup modal.
           </p>
-          <div className="bg-slate-900 rounded-xl p-4 font-mono text-[11px] text-slate-200 overflow-x-auto">
-            <pre>{`fetch('http://localhost:3000/api/registrations', {
+          <div className="bg-slate-900 rounded-sm p-4 font-mono text-[11px] text-slate-200 overflow-x-auto">
+            <pre>{`fetch('${API_BASE_URL}/registrations', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({
     firstName: 'Jane',
     lastName: 'Doe',
-    email: 'jane@example.com',
+    email: 'client@ananyataxco.com',
     phone: '+1 (512) 555-0199',
     accountType: 'Business Portal'
   })

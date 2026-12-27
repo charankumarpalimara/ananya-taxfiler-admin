@@ -75,12 +75,7 @@ export function StatCard({
           : 'border-border-subtle hover:border-brand-primary/40'
       } ${onClick ? 'cursor-pointer' : ''}`}
     >
-      <span
-        className={`absolute left-0 top-0 bottom-0 w-1 ${styles.accentBar}`}
-        aria-hidden="true"
-      />
-
-      <div className="min-w-0 pl-1.5">
+      <div className="min-w-0">
         <p className="text-xs font-medium uppercase tracking-wider text-text-light truncate">
           {label}
         </p>

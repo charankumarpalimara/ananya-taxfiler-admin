@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/layouts/AdminLayout';
+import { StatCard, StatsGrid } from '@/components/StatCard';
 import {
   CallAssignService,
   CallSheetRecord,
@@ -16,6 +17,8 @@ import {
   AlertCircle,
   FileSpreadsheet,
   ArrowRight,
+  ListChecks,
+  PhoneCall,
 } from 'lucide-react';
 
 export default function GiveDataPage() {
@@ -223,43 +226,59 @@ export default function GiveDataPage() {
       )}
 
       {/* Pool Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs">
-          <p className="text-xs text-text-light">Selected Pool Available</p>
-          <p className="text-2xl font-medium text-brand-primary mt-1 tabular-nums">{availablePool}</p>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs">
-          <p className="text-xs text-text-light">Total Assigned</p>
-          <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">
-            {stats?.assignedLeads ?? 0}
-          </p>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs">
-          <p className="text-xs text-text-light">Active Staff</p>
-          <p className="text-2xl font-medium text-brand-accent mt-1 tabular-nums">{staff.length}</p>
-        </div>
-        <div className="bg-white rounded-sm border border-border-subtle p-4 shadow-xs">
-          <p className="text-xs text-text-light">Calls Completed</p>
-          <p className="text-2xl font-medium text-emerald-600 mt-1 tabular-nums">
-            {stats?.calledLeads ?? 0}
-          </p>
-        </div>
-      </div>
+      <StatsGrid>
+        <StatCard
+          label="Selected Pool Available"
+          value={availablePool}
+          icon={FileSpreadsheet}
+          tone="primary"
+        />
+        <StatCard
+          label="Total Assigned"
+          value={stats?.assignedLeads ?? 0}
+          icon={ListChecks}
+          tone="navy"
+        />
+        <StatCard
+          label="Active Staff"
+          value={staff.length}
+          icon={Users}
+          tone="slate"
+        />
+        <StatCard
+          label="Calls Completed"
+          value={stats?.calledLeads ?? 0}
+          icon={PhoneCall}
+          tone="emerald"
+        />
+      </StatsGrid>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left: Split Configuration */}
         <div className="lg:col-span-2 bg-white rounded-sm border border-border-subtle shadow-xs overflow-hidden">
-          <div className="px-5 py-4 bg-bg-light border-b border-border-subtle flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Split className="w-4 h-4 text-brand-primary" />
-              <h3 className="text-sm font-medium text-text-dark">Assign Leads to Staff</h3>
+          <div className="px-5 py-4 border-b border-border-subtle flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-sm bg-brand-primary/10 text-brand-primary flex items-center justify-center">
+                <Split className="w-4 h-4" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-text-dark leading-tight">
+                  Assign Leads to Staff
+                </h3>
+                <p className="text-[11px] text-text-light">
+                  Distribute unassigned leads in 3 quick steps
+                </p>
+              </div>
             </div>
-            <div className="flex rounded-sm border border-border-subtle overflow-hidden text-xs">
+
+            <div className="inline-flex rounded-sm border border-border-subtle bg-bg-light p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setMode('equal')}
-                className={`px-3 py-1.5 font-medium cursor-pointer ${
-                  mode === 'equal' ? 'bg-brand-primary text-white' : 'bg-white text-text-mid'
+                className={`px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                  mode === 'equal'
+                    ? 'bg-brand-primary text-white shadow-2xs'
+                    : 'text-text-mid hover:text-text-dark'
                 }`}
               >
                 Equal Split
@@ -267,8 +286,10 @@ export default function GiveDataPage() {
               <button
                 type="button"
                 onClick={() => setMode('custom')}
-                className={`px-3 py-1.5 font-medium cursor-pointer ${
-                  mode === 'custom' ? 'bg-brand-primary text-white' : 'bg-white text-text-mid'
+                className={`px-3 py-1.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                  mode === 'custom'
+                    ? 'bg-brand-primary text-white shadow-2xs'
+                    : 'text-text-mid hover:text-text-dark'
                 }`}
               >
                 Custom Counts
@@ -276,65 +297,92 @@ export default function GiveDataPage() {
             </div>
           </div>
 
-          <div className="p-5 space-y-5 text-xs">
-            {/* Sheet Selector + Equal Count */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="font-medium text-text-dark flex items-center gap-1.5 mb-1.5">
-                  <FileSpreadsheet className="w-3.5 h-3.5 text-brand-primary" />
-                  Source Sheet
-                </label>
-                <select
-                  value={selectedSheetId}
-                  onChange={(e) => setSelectedSheetId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-sm bg-bg-light border border-border-subtle text-text-dark font-medium focus:outline-none focus:border-brand-primary cursor-pointer"
-                >
-                  <option value="ALL">All Sheets Combined ({sheets.reduce((s, x) => s + x.remainingPool, 0)} left)</option>
-                  {sheets.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.remainingPool} left)
-                    </option>
-                  ))}
-                </select>
+          <div className="p-5 space-y-6 text-xs">
+            {/* Step 1: Choose Source Sheet & Quantity */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-brand-accent text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <span className="text-xs font-semibold uppercase tracking-wider text-text-dark">
+                  Choose Lead Pool
+                </span>
               </div>
 
-              {mode === 'equal' && (
+              <div className={`grid grid-cols-1 ${mode === 'equal' ? 'sm:grid-cols-2' : ''} gap-4`}>
                 <div>
-                  <label className="font-medium text-text-dark block mb-1.5">
-                    Total Leads to Distribute
+                  <label className="font-medium text-text-mid flex items-center gap-1.5 mb-1.5">
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-brand-primary" />
+                    Source Sheet
                   </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={availablePool || 1}
-                    value={equalTotal}
-                    onChange={(e) => setEqualTotal(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-sm bg-bg-light border border-border-subtle text-text-dark font-medium focus:bg-white focus:outline-none focus:border-brand-primary tabular-nums"
-                  />
+                  <select
+                    value={selectedSheetId}
+                    onChange={(e) => setSelectedSheetId(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-sm bg-bg-light border border-border-subtle text-sm text-text-dark font-medium focus:outline-none focus:bg-white focus:border-brand-primary cursor-pointer"
+                  >
+                    <option value="ALL">
+                      All Sheets Combined ({sheets.reduce((s, x) => s + x.remainingPool, 0)} left)
+                    </option>
+                    {sheets.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.remainingPool} left)
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              )}
+
+                {mode === 'equal' && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="font-medium text-text-mid">
+                        Leads to Distribute
+                      </label>
+                      <span className="text-[11px] text-text-light tabular-nums">
+                        {availablePool} available
+                      </span>
+                    </div>
+                    <input
+                      type="number"
+                      min={1}
+                      max={availablePool || 1}
+                      value={equalTotal}
+                      onChange={(e) => setEqualTotal(Number(e.target.value))}
+                      className="w-full px-3 py-2.5 rounded-sm bg-bg-light border border-border-subtle text-sm text-text-dark font-semibold focus:bg-white focus:outline-none focus:border-brand-primary tabular-nums"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Staff Selection */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <label className="font-medium text-text-dark flex items-center gap-1.5">
-                  <Users className="w-3.5 h-3.5 text-brand-primary" />
-                  Select Staff Members ({selectedIds.length}/{staff.length})
-                </label>
+            <div className="border-t border-border-subtle" />
+
+            {/* Step 2: Select Employees */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-5 h-5 rounded-full bg-brand-accent text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <span className="text-xs font-semibold uppercase tracking-wider text-text-dark">
+                    Select Employees
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-bg-subtle text-text-mid text-[11px] font-medium tabular-nums">
+                    {selectedIds.length} / {staff.length}
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={selectAllStaff}
-                  className="text-brand-primary hover:underline font-medium cursor-pointer"
+                  className="text-brand-primary hover:text-brand-secondary font-medium cursor-pointer"
                 >
-                  {selectedIds.length === staff.length ? 'Deselect All' : 'Select All'}
+                  {selectedIds.length === staff.length ? 'Clear All' : 'Select All'}
                 </button>
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
                 {staff.length === 0 ? (
-                  <p className="py-6 text-center text-text-light border border-dashed border-border-subtle rounded-sm">
-                    No active staff members found. Add staff in Administration → Staff Management.
+                  <p className="py-8 text-center text-text-light border border-dashed border-border-subtle rounded-sm">
+                    No active employees found. Add staff in Administration → Staff Management.
                   </p>
                 ) : (
                   staff.map((member) => {
@@ -344,10 +392,10 @@ export default function GiveDataPage() {
                       <div
                         key={member.id}
                         onClick={() => toggleStaff(member.id)}
-                        className={`p-3 rounded-sm border flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                        className={`px-3.5 py-3 rounded-sm border flex items-center justify-between gap-3 cursor-pointer transition-all ${
                           checked
-                            ? 'bg-brand-primary/5 border-brand-primary/50'
-                            : 'bg-white border-border-subtle hover:bg-bg-light'
+                            ? 'bg-brand-primary/5 border-brand-primary shadow-2xs'
+                            : 'bg-white border-border-subtle hover:border-brand-primary/40 hover:bg-bg-light'
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -355,38 +403,49 @@ export default function GiveDataPage() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => {}}
-                            className="accent-brand-primary w-4 h-4 cursor-pointer"
+                            className="accent-brand-primary w-4 h-4 cursor-pointer shrink-0"
                           />
-                          <div className="w-8 h-8 rounded-sm bg-brand-accent text-white flex items-center justify-center font-medium text-xs shrink-0">
+                          <div className="w-9 h-9 rounded-sm bg-brand-accent text-white flex items-center justify-center font-semibold text-sm shrink-0">
                             {member.name?.[0]?.toUpperCase() || 'S'}
                           </div>
                           <div className="min-w-0">
-                            <p className="font-medium text-text-dark truncate">{member.name}</p>
-                            <p className="text-[11px] text-text-light truncate">
+                            <p className="text-sm font-semibold text-text-dark truncate">
+                              {member.name}
+                            </p>
+                            <p className="text-xs text-text-light truncate">
                               {member.roleInfo?.name || member.role} • {member.email}
                             </p>
                           </div>
                         </div>
 
                         {checked && mode === 'custom' ? (
-                          <input
-                            type="number"
-                            min={0}
-                            value={customCounts[member.id] ?? 0}
+                          <div
+                            className="flex items-center gap-1.5 shrink-0"
                             onClick={(e) => e.stopPropagation()}
-                            onChange={(e) =>
-                              setCustomCounts((prev) => ({
-                                ...prev,
-                                [member.id]: Math.max(0, Number(e.target.value)),
-                              }))
-                            }
-                            className="w-20 px-2.5 py-1.5 rounded-sm border border-border-subtle bg-white text-center font-medium tabular-nums focus:outline-none focus:border-brand-primary"
-                          />
+                          >
+                            <input
+                              type="number"
+                              min={0}
+                              value={customCounts[member.id] ?? 0}
+                              onChange={(e) =>
+                                setCustomCounts((prev) => ({
+                                  ...prev,
+                                  [member.id]: Math.max(0, Number(e.target.value)),
+                                }))
+                              }
+                              className="w-20 px-2.5 py-1.5 rounded-sm border border-brand-primary/40 bg-white text-center text-sm font-semibold tabular-nums focus:outline-none focus:border-brand-primary"
+                            />
+                            <span className="text-[11px] text-text-light">leads</span>
+                          </div>
                         ) : checked ? (
-                          <span className="px-2.5 py-1 rounded-sm bg-brand-primary/10 text-brand-primary font-medium tabular-nums shrink-0">
+                          <span className="px-3 py-1 rounded-full bg-brand-primary text-white text-xs font-semibold tabular-nums shrink-0">
                             +{alloc?.count || 0} leads
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className="text-[11px] text-text-light shrink-0">
+                            Click to select
+                          </span>
+                        )}
                       </div>
                     );
                   })
@@ -394,19 +453,23 @@ export default function GiveDataPage() {
               </div>
             </div>
 
-            {/* Action Bar */}
-            <div className="pt-4 border-t border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-text-mid">
-                Ready to assign{' '}
-                <span className="font-medium text-text-dark tabular-nums">{totalToAssign}</span>{' '}
-                leads from <span className="font-medium text-text-dark tabular-nums">{availablePool}</span>{' '}
-                available
+            {/* Step 3: Clear Summary & Assign Action */}
+            <div className="p-4 rounded-sm bg-bg-light border border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <p className="text-sm font-semibold text-text-dark tabular-nums">
+                  {totalToAssign > 0
+                    ? `Assigning ${totalToAssign} lead${totalToAssign === 1 ? '' : 's'} to ${selectedIds.length} employee${selectedIds.length === 1 ? '' : 's'}`
+                    : 'Select employees and lead count to assign'}
+                </p>
+                <p className="text-[11px] text-text-light tabular-nums">
+                  {availablePool} available now • {Math.max(0, availablePool - totalToAssign)} will remain in pool
+                </p>
               </div>
               <button
                 type="button"
                 disabled={assigning || totalToAssign <= 0}
                 onClick={handleAssign}
-                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-brand-primary hover:bg-brand-secondary text-white font-medium shadow-xs cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-brand-primary hover:bg-brand-secondary text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
               >
                 <span>{assigning ? 'Assigning...' : 'Assign Leads Now'}</span>
                 <ArrowRight className="w-4 h-4" />

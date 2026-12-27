@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/layouts/AdminLayout';
+import { StatCard, StatsGrid, StatTone } from '@/components/StatCard';
 import DataTable, { Column } from '@/components/DataTable';
 import { UserDocument } from '@/types';
 import { API_BASE_URL } from '@/services/api.config';
@@ -339,29 +340,30 @@ export default function DocumentsPage() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatsGrid>
           {statCards.map((stat) => {
-            const Icon = stat.icon;
+            const tone: StatTone = stat.iconBg?.includes('emerald')
+              ? 'emerald'
+              : stat.iconBg?.includes('amber')
+                ? 'amber'
+                : stat.iconBg?.includes('rose')
+                  ? 'rose'
+                  : stat.iconBg?.includes('brand-accent')
+                    ? 'navy'
+                    : stat.iconBg?.includes('brand-primary')
+                      ? 'primary'
+                      : 'slate';
             return (
-              <div
+              <StatCard
                 key={stat.label}
-                className="bg-white rounded-sm border border-border-subtle shadow-xs hover:shadow-sm transition-all p-4 flex items-center justify-between gap-3"
-              >
-                <div>
-                  <p className="text-[11px] font-medium text-text-light uppercase tracking-wider">
-                    {stat.label}
-                  </p>
-                  <p className="text-2xl font-medium text-text-dark mt-1 tabular-nums">
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`w-10 h-10 rounded-sm flex items-center justify-center shrink-0 ${stat.iconBg}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-              </div>
+                label={stat.label}
+                value={stat.value}
+                icon={stat.icon}
+                tone={tone}
+              />
             );
           })}
-        </div>
+        </StatsGrid>
 
         {/* External Search & Filters Bar */}
         <div className="bg-white rounded-sm border border-border-subtle shadow-xs p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
