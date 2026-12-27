@@ -1,5 +1,14 @@
 import { Client, ClientStatus, ClientType, UserFullDetails, PaginationMeta } from '@/types';
 import { API_BASE_URL } from './api.config';
+import { AuthService } from './auth.service';
+
+const getAuthHeaders = (includeJson = false): Record<string, string> => {
+  const token = AuthService.getToken();
+  return {
+    ...(includeJson ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 // Fallback Mock Clients Data in case backend is offline
 let mockClients: Client[] = [
@@ -58,7 +67,10 @@ export class ClientsService {
       params.append('page', String(pageNum));
       params.append('limit', String(limitNum));
 
-      const res = await fetch(`${API_BASE_URL}/admin/users?${params.toString()}`, { cache: 'no-store' });
+      const res = await fetch(`${API_BASE_URL}/admin/users?${params.toString()}`, {
+        cache: 'no-store',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.success && Array.isArray(json.data)) {
@@ -125,7 +137,10 @@ export class ClientsService {
    */
   public static async getClientFullDetails(userId: string): Promise<UserFullDetails | null> {
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/details`, { cache: 'no-store' });
+      const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/details`, {
+        cache: 'no-store',
+        headers: getAuthHeaders(),
+      });
       if (res.ok) {
         const json = await res.json();
         if (json.success && json.data) {
@@ -168,7 +183,7 @@ export class ClientsService {
     try {
       await fetch(`${API_BASE_URL}/admin/users/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify({ status, filingStatus }),
       });
     } catch (e) {
@@ -190,7 +205,7 @@ export class ClientsService {
     try {
       await fetch(`${API_BASE_URL}/admin/users/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getAuthHeaders(true),
         body: JSON.stringify(updates),
       });
     } catch (e) {

@@ -356,11 +356,10 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-sm text-[10px] font-medium border shrink-0 ${
-                        reg.portalStatus === 'Verified'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : 'bg-brand-primary/10 text-brand-primary border-brand-primary/25'
-                      }`}
+                      className={`px-2 py-0.5 rounded-sm text-[10px] font-medium border shrink-0 ${reg.portalStatus === 'Verified'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-brand-primary/10 text-brand-primary border-brand-primary/25'
+                        }`}
                     >
                       {reg.portalStatus || 'Pending'}
                     </span>
@@ -407,13 +406,12 @@ export default function DashboardPage() {
                       </p>
                     </div>
                     <span
-                      className={`px-2 py-0.5 rounded-sm text-[10px] font-medium border shrink-0 ${
-                        doc.status === 'Approved'
-                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                          : doc.status === 'Rejected'
-                            ? 'bg-rose-50 text-rose-700 border-rose-200'
-                            : 'bg-brand-primary/10 text-brand-primary border-brand-primary/25'
-                      }`}
+                      className={`px-2 py-0.5 rounded-sm text-[10px] font-medium border shrink-0 ${doc.status === 'Approved'
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : doc.status === 'Rejected'
+                          ? 'bg-rose-50 text-rose-700 border-rose-200'
+                          : 'bg-brand-primary/10 text-brand-primary border-brand-primary/25'
+                        }`}
                     >
                       {doc.status || 'Pending'}
                     </span>

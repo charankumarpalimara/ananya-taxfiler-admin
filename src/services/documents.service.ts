@@ -1,5 +1,14 @@
 import { UserDocument, ApiResponse, PaginationMeta } from '@/types';
 import { API_BASE_URL } from './api.config';
+import { AuthService } from './auth.service';
+
+const getAuthHeaders = (includeJson = false): Record<string, string> => {
+  const token = AuthService.getToken();
+  return {
+    ...(includeJson ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+};
 
 export class DocumentsService {
   /**
@@ -24,7 +33,7 @@ export class DocumentsService {
       params.append('limit', String(limitNum));
 
       const url = `${API_BASE_URL}/admin/documents?${params.toString()}`;
-      const res = await fetch(url, { cache: 'no-store' });
+      const res = await fetch(url, { cache: 'no-store', headers: getAuthHeaders() });
 
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       const json: ApiResponse<UserDocument[]> = await res.json();
@@ -58,7 +67,7 @@ export class DocumentsService {
   ): Promise<UserDocument> {
     const res = await fetch(`${API_BASE_URL}/admin/documents/${id}/status`, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
+      headers: getAuthHeaders(true),
       body: JSON.stringify({ status, reviewNotes }),
     });
 
@@ -73,6 +82,7 @@ export class DocumentsService {
   public static async deleteDocument(id: string): Promise<boolean> {
     const res = await fetch(`${API_BASE_URL}/admin/documents/${id}`, {
       method: 'DELETE',
+      headers: getAuthHeaders(),
     });
 
     const json = await res.json();

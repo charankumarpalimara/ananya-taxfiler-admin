@@ -177,8 +177,8 @@ export default function DashboardCharts({
   return (
     <div className="space-y-5">
       {/* Row 1: Submissions Status Bar Chart + 6-Month Activity Trend */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Bar Chart: Submissions by Status */}
+      {/* <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
         <div className="bg-white rounded-sm border border-border-subtle shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2.5">
@@ -194,7 +194,7 @@ export default function DashboardCharts({
           </div>
 
           <div className="relative h-52 flex items-end justify-between gap-3 pt-8 pb-2 px-2 border-b border-border-subtle">
-            {/* Horizontal grid lines */}
+          
             <div className="absolute inset-x-0 top-8 bottom-2 flex flex-col justify-between pointer-events-none">
               {[0, 1, 2, 3].map((line) => (
                 <div key={line} className="border-t border-dashed border-slate-100 w-full" />
@@ -214,7 +214,7 @@ export default function DashboardCharts({
                     isDimmed ? 'opacity-45' : 'opacity-100'
                   }`}
                 >
-                  {/* Hover Tooltip */}
+              
                   {isHovered && (
                     <div className="absolute -top-1 px-2 py-0.5 rounded-sm bg-text-dark text-white text-[10px] whitespace-nowrap shadow-sm pointer-events-none z-20">
                       {item.count} ({item.pct}%)
@@ -257,165 +257,166 @@ export default function DashboardCharts({
               </div>
             ))}
           </div>
+        </div >
+
+
+    <div className="bg-white rounded-sm border border-border-subtle shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-sm bg-brand-accent/10 text-brand-accent flex items-center justify-center">
+            <TrendingUp className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-sm font-medium text-text-dark font-heading">6-Month Activity Trend</h3>
+            <p className="text-[11px] text-text-light">Monthly inquiries vs. portal signups</p>
+          </div>
         </div>
-
-        {/* Area / Line Chart: 6-Month Activity Trend */}
-        <div className="bg-white rounded-sm border border-border-subtle shadow-sm hover:shadow-md transition-all duration-200 p-5 flex flex-col justify-between">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-sm bg-brand-accent/10 text-brand-accent flex items-center justify-center">
-                <TrendingUp className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-text-dark font-heading">6-Month Activity Trend</h3>
-                <p className="text-[11px] text-text-light">Monthly inquiries vs. portal signups</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3 text-[11px] text-text-mid">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-brand-primary inline-block" />
-                Inquiries
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-xs bg-brand-accent inline-block" />
-                Signups
-              </span>
-            </div>
-          </div>
-
-          <div className="w-full overflow-hidden">
-            <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-52 overflow-visible">
-              <defs>
-                <linearGradient id="subsAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#D48316" stopOpacity="0.24" />
-                  <stop offset="100%" stopColor="#D48316" stopOpacity="0.01" />
-                </linearGradient>
-                <linearGradient id="regsAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#123262" stopOpacity="0.14" />
-                  <stop offset="100%" stopColor="#123262" stopOpacity="0.01" />
-                </linearGradient>
-              </defs>
-
-              {/* Horizontal grid lines */}
-              {[0, 0.33, 0.66, 1].map((ratio, idx) => {
-                const y = padY + plotH * ratio;
-                return (
-                  <line
-                    key={idx}
-                    x1={padX}
-                    y1={y}
-                    x2={svgW - padX}
-                    y2={y}
-                    stroke="#F1F5F9"
-                    strokeDasharray="3 3"
-                  />
-                );
-              })}
-
-              {/* Areas & Lines */}
-              <path d={toArea(regsPoints)} fill="url(#regsAreaGrad)" />
-              <path d={toArea(subsPoints)} fill="url(#subsAreaGrad)" />
-              <polyline
-                fill="none"
-                stroke="#123262"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={toPolyline(regsPoints)}
-              />
-              <polyline
-                fill="none"
-                stroke="#D48316"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={toPolyline(subsPoints)}
-              />
-
-              {/* Interactive columns & points */}
-              {trendData.months.map((m, i) => {
-                const sp = subsPoints[i];
-                const rp = regsPoints[i];
-                const isActive = hoveredPoint === i;
-                return (
-                  <g
-                    key={m.label + i}
-                    onMouseEnter={() => setHoveredPoint(i)}
-                    onMouseLeave={() => setHoveredPoint(null)}
-                    className="cursor-pointer"
-                  >
-                    {/* Wide invisible hover hit area */}
-                    <rect
-                      x={sp.x - sliceWidth / 2}
-                      y={0}
-                      width={sliceWidth}
-                      height={svgH}
-                      fill="transparent"
-                    />
-                    <line
-                      x1={sp.x}
-                      y1={padY}
-                      x2={sp.x}
-                      y2={padY + plotH}
-                      stroke={isActive ? '#CBD5E1' : 'transparent'}
-                      strokeDasharray="3 3"
-                      strokeWidth="1.2"
-                    />
-                    {isActive && (
-                      <>
-                        <circle cx={sp.x} cy={sp.y} r={9} fill="#D48316" fillOpacity="0.18" />
-                        <circle cx={rp.x} cy={rp.y} r={9} fill="#123262" fillOpacity="0.18" />
-                      </>
-                    )}
-                    <circle
-                      cx={rp.x}
-                      cy={rp.y}
-                      r={isActive ? 5 : 3.5}
-                      fill="#123262"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.5"
-                      className="transition-all duration-150"
-                    />
-                    <circle
-                      cx={sp.x}
-                      cy={sp.y}
-                      r={isActive ? 5 : 3.5}
-                      fill="#D48316"
-                      stroke="#FFFFFF"
-                      strokeWidth="1.5"
-                      className="transition-all duration-150"
-                    />
-                    {isActive && (
-                      <g transform={`translate(${Math.min(Math.max(sp.x - 54, 4), svgW - 114)}, 0)`}>
-                        <rect width="110" height="22" rx="3" fill="#1E293B" />
-                        <text
-                          x="55"
-                          y="14"
-                          textAnchor="middle"
-                          fill="#FFFFFF"
-                          fontSize="10"
-                        >
-                          {m.label}: {m.subs} inq • {m.regs} reg
-                        </text>
-                      </g>
-                    )}
-                    <text
-                      x={sp.x}
-                      y={svgH - 2}
-                      textAnchor="middle"
-                      fill={isActive ? '#1E293B' : '#64748B'}
-                      fontWeight={isActive ? '500' : '400'}
-                      fontSize="11"
-                    >
-                      {m.label}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
+        <div className="flex items-center gap-3 text-[11px] text-text-mid">
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-xs bg-brand-primary inline-block" />
+            Inquiries
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-xs bg-brand-accent inline-block" />
+            Signups
+          </span>
         </div>
       </div>
+
+      <div className="w-full overflow-hidden">
+        <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-52 overflow-visible">
+          <defs>
+            <linearGradient id="subsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#D48316" stopOpacity="0.24" />
+              <stop offset="100%" stopColor="#D48316" stopOpacity="0.01" />
+            </linearGradient>
+            <linearGradient id="regsAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#123262" stopOpacity="0.14" />
+              <stop offset="100%" stopColor="#123262" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+      
+          {[0, 0.33, 0.66, 1].map((ratio, idx) => {
+            const y = padY + plotH * ratio;
+            return (
+              <line
+                key={idx}
+                x1={padX}
+                y1={y}
+                x2={svgW - padX}
+                y2={y}
+                stroke="#F1F5F9"
+                strokeDasharray="3 3"
+              />
+            );
+          })}
+
+
+          <path d={toArea(regsPoints)} fill="url(#regsAreaGrad)" />
+          <path d={toArea(subsPoints)} fill="url(#subsAreaGrad)" />
+          <polyline
+            fill="none"
+            stroke="#123262"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={toPolyline(regsPoints)}
+          />
+          <polyline
+            fill="none"
+            stroke="#D48316"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            points={toPolyline(subsPoints)}
+          />
+
+    
+          {trendData.months.map((m, i) => {
+            const sp = subsPoints[i];
+            const rp = regsPoints[i];
+            const isActive = hoveredPoint === i;
+            return (
+              <g
+                key={m.label + i}
+                onMouseEnter={() => setHoveredPoint(i)}
+                onMouseLeave={() => setHoveredPoint(null)}
+                className="cursor-pointer"
+              >
+                
+                <rect
+                  x={sp.x - sliceWidth / 2}
+                  y={0}
+                  width={sliceWidth}
+                  height={svgH}
+                  fill="transparent"
+                />
+                <line
+                  x1={sp.x}
+                  y1={padY}
+                  x2={sp.x}
+                  y2={padY + plotH}
+                  stroke={isActive ? '#CBD5E1' : 'transparent'}
+                  strokeDasharray="3 3"
+                  strokeWidth="1.2"
+                />
+                {isActive && (
+                  <>
+                    <circle cx={sp.x} cy={sp.y} r={9} fill="#D48316" fillOpacity="0.18" />
+                    <circle cx={rp.x} cy={rp.y} r={9} fill="#123262" fillOpacity="0.18" />
+                  </>
+                )}
+                <circle
+                  cx={rp.x}
+                  cy={rp.y}
+                  r={isActive ? 5 : 3.5}
+                  fill="#123262"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                  className="transition-all duration-150"
+                />
+                <circle
+                  cx={sp.x}
+                  cy={sp.y}
+                  r={isActive ? 5 : 3.5}
+                  fill="#D48316"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                  className="transition-all duration-150"
+                />
+                {isActive && (
+                  <g transform={`translate(${Math.min(Math.max(sp.x - 54, 4), svgW - 114)}, 0)`}>
+                    <rect width="110" height="22" rx="3" fill="#1E293B" />
+                    <text
+                      x="55"
+                      y="14"
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="10"
+                    >
+                      {m.label}: {m.subs} inq • {m.regs} reg
+                    </text>
+                  </g>
+                )}
+                <text
+                  x={sp.x}
+                  y={svgH - 2}
+                  textAnchor="middle"
+                  fill={isActive ? '#1E293B' : '#64748B'}
+                  fontWeight={isActive ? '500' : '400'}
+                  fontSize="11"
+                >
+                  {m.label}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+      </div > */
+      }
 
       {/* Row 2: Top Requested Services Bar Chart + Document Review Donut Chart */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -444,9 +445,8 @@ export default function DashboardCharts({
                     key={srv.name}
                     onMouseEnter={() => setHoveredService(srv.name)}
                     onMouseLeave={() => setHoveredService(null)}
-                    className={`p-2 -mx-2 rounded-sm transition-all duration-200 cursor-pointer space-y-1.5 ${
-                      isHovered ? 'bg-bg-light' : ''
-                    } ${isDimmed ? 'opacity-45' : 'opacity-100'}`}
+                    className={`p-2 -mx-2 rounded-sm transition-all duration-200 cursor-pointer space-y-1.5 ${isHovered ? 'bg-bg-light' : ''
+                      } ${isDimmed ? 'opacity-45' : 'opacity-100'}`}
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-text-dark font-medium truncate pr-2">{srv.name}</span>
@@ -460,9 +460,8 @@ export default function DashboardCharts({
                           width: `${widthPct}%`,
                           backgroundColor: idx % 2 === 0 ? '#D48316' : '#123262',
                         }}
-                        className={`h-full rounded-sm transition-all duration-300 ${
-                          isHovered ? 'brightness-110' : ''
-                        }`}
+                        className={`h-full rounded-sm transition-all duration-300 ${isHovered ? 'brightness-110' : ''
+                          }`}
                       />
                     </div>
                   </div>
@@ -517,9 +516,8 @@ export default function DashboardCharts({
                         strokeDashoffset={arc.dashoffset}
                         onMouseEnter={() => setHoveredDoc(arc.label)}
                         onMouseLeave={() => setHoveredDoc(null)}
-                        className={`cursor-pointer transition-all duration-200 ${
-                          isDimmed ? 'opacity-35' : 'opacity-100'
-                        }`}
+                        className={`cursor-pointer transition-all duration-200 ${isDimmed ? 'opacity-35' : 'opacity-100'
+                          }`}
                       />
                     );
                   })}
@@ -543,11 +541,10 @@ export default function DashboardCharts({
                     key={arc.label}
                     onMouseEnter={() => setHoveredDoc(arc.label)}
                     onMouseLeave={() => setHoveredDoc(null)}
-                    className={`flex items-center justify-between text-xs py-2 px-3 rounded-sm border cursor-pointer transition-all duration-200 ${
-                      isHovered
-                        ? 'bg-white border-brand-primary/40 shadow-xs'
-                        : 'bg-bg-light border-border-subtle'
-                    } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
+                    className={`flex items-center justify-between text-xs py-2 px-3 rounded-sm border cursor-pointer transition-all duration-200 ${isHovered
+                      ? 'bg-white border-brand-primary/40 shadow-xs'
+                      : 'bg-bg-light border-border-subtle'
+                      } ${isDimmed ? 'opacity-50' : 'opacity-100'}`}
                   >
                     <div className="flex items-center gap-2">
                       <span
@@ -566,6 +563,6 @@ export default function DashboardCharts({
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }

@@ -1,6 +1,6 @@
 
 import React, { useState, useMemo } from 'react';
-import { Search } from 'lucide-react';
+import { Search, Loader2 } from 'lucide-react';
 import Pagination from './Pagination';
 
 export interface Column<T> {
@@ -51,6 +51,17 @@ export interface DataTableProps<T> {
   // Pagination
   enablePagination?: boolean;
   defaultPageSize?: number;
+  serverPagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+    onPageSizeChange?: (size: number) => void;
+  };
+
+  // Loading state
+  loading?: boolean;
 
   // Empty state
   emptyMessage?: string;
@@ -81,6 +92,8 @@ export default function DataTable<T>({
   onRowClick,
   enablePagination = true,
   defaultPageSize = 10,
+  serverPagination,
+  loading = false,
   emptyMessage = 'No records found',
   emptySubtext = 'Try adjusting your search query or active filters.',
   footerLabel = 'NexGen Data Engine',
@@ -191,15 +204,19 @@ export default function DataTable<T>({
     });
   }, [data, searchKeys, filterKey, currentTab, search, customFilterFn, searchPredicate]);
 
-  // Pagination calculation
-  const totalItems = filteredData.length;
-  const totalPages = Math.ceil(totalItems / pageSize) || 1;
+  // Pagination calculation (supports server-side override)
+  const totalItems = serverPagination ? serverPagination.total : filteredData.length;
+  const activePage = serverPagination ? serverPagination.page : currentPage;
+  const activePageSize = serverPagination ? serverPagination.limit : pageSize;
+  const totalPages = serverPagination
+    ? serverPagination.totalPages
+    : Math.ceil(totalItems / activePageSize) || 1;
 
   const paginatedData = useMemo(() => {
-    if (!enablePagination) return filteredData;
+    if (!enablePagination || serverPagination) return filteredData;
     const start = (currentPage - 1) * pageSize;
     return filteredData.slice(start, start + pageSize);
-  }, [filteredData, enablePagination, currentPage, pageSize]);
+  }, [filteredData, enablePagination, serverPagination, currentPage, pageSize]);
 
   // Render toolbar actions (supporting both ReactNode and function)
   const renderedToolbarActions =
@@ -253,8 +270,16 @@ export default function DataTable<T>({
       )}
 
       {/* Main Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse text-xs">
+      <div className="relative overflow-x-auto">
+        {loading && (
+          <div className="absolute inset-0 z-10 bg-white/75 backdrop-blur-[1px] flex items-center justify-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-border-subtle shadow-sm text-xs font-medium text-text-dark">
+              <Loader2 className="w-4 h-4 text-brand-primary animate-spin" />
+              <span>Loading...</span>
+            </div>
+          </div>
+        )}
+        <table className={`w-full text-left border-collapse text-xs transition-opacity duration-150 ${loading ? 'opacity-60' : 'opacity-100'}`}>
           <thead>
             <tr className="border-b border-slate-200 bg-slate-100 text-slate-600 font-medium uppercase tracking-wider text-[11px]">
               {columns.map((col) => (
@@ -314,14 +339,24 @@ export default function DataTable<T>({
       {/* Pagination & Summary Footer */}
       {enablePagination ? (
         <Pagination
-          currentPage={currentPage}
+          currentPage={activePage}
           totalPages={totalPages}
-          pageSize={pageSize}
+          pageSize={activePageSize}
           totalItems={totalItems}
-          onPageChange={setCurrentPage}
+          onPageChange={(nextPage) => {
+            if (serverPagination) {
+              serverPagination.onPageChange(nextPage);
+            } else {
+              setCurrentPage(nextPage);
+            }
+          }}
           onPageSizeChange={(newSize) => {
-            setPageSize(newSize);
-            setCurrentPage(1);
+            if (serverPagination?.onPageSizeChange) {
+              serverPagination.onPageSizeChange(newSize);
+            } else {
+              setPageSize(newSize);
+              setCurrentPage(1);
+            }
           }}
         />
       ) : (
