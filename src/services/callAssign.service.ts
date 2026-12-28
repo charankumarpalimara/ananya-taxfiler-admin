@@ -147,6 +147,34 @@ export class CallAssignService {
     return json.data;
   }
 
+  public static async uploadSheetFile(payload: {
+    name: string;
+    file?: File | null;
+    csvText?: string;
+  }): Promise<CallSheetRecord> {
+    const formData = new FormData();
+    formData.append('name', payload.name);
+    if (payload.file) {
+      formData.append('file', payload.file);
+    } else if (payload.csvText) {
+      formData.append('csvText', payload.csvText);
+    }
+
+    const token = AuthService.getToken();
+    const res = await fetch(`${API_BASE_URL}/admin/telecrm/sheets/upload`, {
+      method: 'POST',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: formData,
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json?.message || json?.error || 'Failed to upload sheet');
+    }
+    return json.data;
+  }
+
   public static async appendSheetChunk(
     sheetId: string,
     leads: Array<{ name: string; phone: string; email?: string; location?: string }>

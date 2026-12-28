@@ -94,9 +94,8 @@ export default function CallSheetsPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [sheetName, setSheetName] = useState('');
   const [fileName, setFileName] = useState('');
-  const [fileLeads, setFileLeads] = useState<Array<{ name: string; phone: string; email?: string; location?: string }> | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [csvText, setCsvText] = useState('');
-  const [uploadProgress, setUploadProgress] = useState<{ sent: number; total: number } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -121,8 +120,8 @@ export default function CallSheetsPage() {
   }, []);
 
   const parsedPreview = useMemo(
-    () => (fileLeads !== null ? fileLeads : parseCsvText(csvText)),
-    [fileLeads, csvText]
+    () => (selectedFile ? [] : parseCsvText(csvText)),
+    [selectedFile, csvText]
   );
 
   const totals = useMemo(() => {
@@ -150,15 +149,10 @@ export default function CallSheetsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     setError('');
+    setSelectedFile(file);
     setFileName(file.name);
+    setCsvText('');
     if (!sheetName) setSheetName(file.name.replace(/\.[^.]+$/, ''));
-    const reader = new FileReader();
-    reader.onload = () => {
-      const parsed = parseCsvText(String(reader.result || ''));
-      setFileLeads(parsed);
-      setCsvText('');
-    };
-    reader.readAsText(file);
   };
 
   const handleUploadSubmit = async (e: React.FormEvent) => {
@@ -168,43 +162,29 @@ export default function CallSheetsPage() {
       setError('Please enter a sheet name.');
       return;
     }
-    if (parsedPreview.length === 0) {
-      setError('No valid leads found. Upload a CSV or paste rows (Name, Phone, Email, Location).');
+    if (!selectedFile && parsedPreview.length === 0) {
+      setError('No valid leads found. Upload a CSV file or paste rows (Name, Phone, Email, Location).');
       return;
     }
 
-    const CHUNK_SIZE = 500;
-    const total = parsedPreview.length;
     setSubmitting(true);
-    setUploadProgress({ sent: 0, total });
-
     try {
-      const firstChunk = parsedPreview.slice(0, CHUNK_SIZE);
-      const created = await CallAssignService.createSheet({
+      await CallAssignService.uploadSheetFile({
         name: sheetName.trim(),
-        fileName,
-        leads: firstChunk,
+        file: selectedFile,
+        csvText: selectedFile ? undefined : csvText,
       });
-      setUploadProgress({ sent: firstChunk.length, total });
-
-      for (let i = CHUNK_SIZE; i < total; i += CHUNK_SIZE) {
-        const chunk = parsedPreview.slice(i, i + CHUNK_SIZE);
-        await CallAssignService.appendSheetChunk(created.id, chunk);
-        setUploadProgress({ sent: Math.min(i + CHUNK_SIZE, total), total });
-      }
 
       setShowUpload(false);
       setSheetName('');
       setFileName('');
-      setFileLeads(null);
+      setSelectedFile(null);
       setCsvText('');
-      setUploadProgress(null);
       await fetchSheets();
     } catch (err: any) {
       setError(err.message || 'Failed to upload sheet');
     } finally {
       setSubmitting(false);
-      setUploadProgress(null);
     }
   };
 
@@ -466,15 +446,16 @@ export default function CallSheetsPage() {
                   onChange={handleFilePick}
                   className="w-full text-xs text-text-mid file:mr-3 file:py-1.5 file:px-3 file:rounded-sm file:border-0 file:bg-brand-primary/10 file:text-brand-primary file:font-medium cursor-pointer"
                 />
-                {fileLeads !== null && (
+                {selectedFile && (
                   <div className="mt-2 px-3 py-2 rounded-sm bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-2 text-[11px] text-emerald-800">
                     <span className="truncate font-medium">
-                      Loaded <strong>{fileLeads.length.toLocaleString()}</strong> rows from {fileName} (uploads in 500-row chunks)
+                      Ready to upload <strong>{selectedFile.name}</strong> (
+                      {(selectedFile.size / 1024).toFixed(1)} KB) — extracted automatically on server
                     </span>
                     <button
                       type="button"
                       onClick={() => {
-                        setFileLeads(null);
+                        setSelectedFile(null);
                         setFileName('');
                       }}
                       className="text-rose-600 hover:underline font-semibold shrink-0 cursor-pointer"
@@ -484,7 +465,7 @@ export default function CallSheetsPage() {
                   </div>
                 )}
               </div>
-              {fileLeads === null && (
+              {!selectedFile && (
                 <div>
                   <label className="font-medium text-text-dark block mb-1">
                     Or Paste Lead Rows (CSV)
@@ -496,28 +477,6 @@ export default function CallSheetsPage() {
                     placeholder={SAMPLE_CSV}
                     className="w-full px-3 py-2 rounded-sm border border-border-subtle bg-bg-light focus:bg-white focus:outline-none focus:border-brand-primary font-mono text-[11px]"
                   />
-                </div>
-              )}
-              {uploadProgress && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-text-mid font-medium tabular-nums">
-                    <span>Uploading leads in chunks...</span>
-                    <span>
-                      {uploadProgress.sent.toLocaleString()} / {uploadProgress.total.toLocaleString()} (
-                      {Math.round((uploadProgress.sent / Math.max(1, uploadProgress.total)) * 100)}%)
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-bg-subtle overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-brand-primary transition-all duration-200"
-                      style={{
-                        width: `${Math.min(
-                          100,
-                          Math.round((uploadProgress.sent / Math.max(1, uploadProgress.total)) * 100)
-                        )}%`,
-                      }}
-                    />
-                  </div>
                 </div>
               )}
               <div>
