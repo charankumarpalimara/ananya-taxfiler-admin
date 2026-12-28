@@ -147,6 +147,22 @@ export class CallAssignService {
     return json.data;
   }
 
+  public static async appendSheetChunk(
+    sheetId: string,
+    leads: Array<{ name: string; phone: string; email?: string; location?: string }>
+  ): Promise<{ added: number; duplicates: number; totalUsable: number }> {
+    const res = await fetch(`${API_BASE_URL}/admin/telecrm/sheets/${sheetId}/chunk`, {
+      method: 'POST',
+      headers: getHeaders(true),
+      body: JSON.stringify({ leads }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json.success) {
+      throw new Error(json?.message || 'Failed to upload sheet chunk');
+    }
+    return json.data;
+  }
+
   public static async getSheetDetails(
     sheetId: string,
     params?: { status?: string; assignedTo?: string; search?: string }
